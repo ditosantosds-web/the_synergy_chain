@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Synergy Chain: Liquid Glass Edition</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Apple/iOS Style Font Stack */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0f0c29; /* Fallback */
+            color: #ffffff;
+            overflow-x: hidden;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        /* Animated Abstract Mesh Gradient Background */
+        .bg-mesh {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 15% 50%, rgba(79, 70, 229, 0.4), transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(219, 39, 119, 0.4), transparent 50%),
+                radial-gradient(circle at 50% 80%, rgba(14, 165, 233, 0.4), transparent 50%);
+            background-size: 200% 200%;
+            animation: meshAnimation 15s ease infinite alternate;
+        }
+
+        @keyframes meshAnimation {
+            0% { background-position: 0% 0%; }
+            50% { background-position: 100% 100%; }
+            100% { background-position: 0% 100%; }
+        }
+
+        /* Liquid Glass Custom Utilities */
+        .liquid-glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            border-left: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2), 
+                        inset 0 0 32px rgba(255, 255, 255, 0.02);
+            border-radius: 1.5rem; /* rounded-3xl equivalent */
+        }
+
+        .liquid-btn {
+            background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.05) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            border-radius: 9999px; /* Pill shape */
+        }
+
+        .liquid-btn:hover {
+            background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.1) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 255, 255, 0.15);
+        }
+
+        .liquid-btn:active {
+            transform: scale(0.95) translateY(0);
+        }
+
+        .liquid-btn-primary {
+            background: linear-gradient(135deg, rgba(147, 51, 234, 0.8) 0%, rgba(79, 70, 229, 0.8) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 4px 20px rgba(147, 51, 234, 0.3);
+        }
+        
+        .liquid-btn-primary:hover {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.9) 0%, rgba(99, 102, 241, 0.9) 100%);
+            box-shadow: 0 8px 30px rgba(147, 51, 234, 0.5);
+        }
+
+        .liquid-input {
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-top: 1px solid rgba(0, 0, 0, 0.3);
+            color: white;
+            transition: all 0.3s ease;
+            border-radius: 1rem;
+        }
+
+        .liquid-input:focus {
+            outline: none;
+            background: rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1);
+        }
+
+        /* Screen Management & Transitions */
+        .screen {
+            display: none;
+            min-height: 100vh;
+            padding-bottom: 2rem;
+            opacity: 0;
+        }
+        
+        .screen.active {
+            display: flex;
+        }
+
+        .screen-enter {
+            animation: slideUpFade 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideUpFade {
+            0% { opacity: 0; transform: translateY(40px) scale(0.98); filter: blur(10px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+
+        /* Sequence Items */
+        .sequence-item {
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        
+        .sequence-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .sequence-item:active {
+            transform: scale(0.96);
+        }
+
+        .slot-empty {
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            background-color: rgba(0, 0, 0, 0.1);
+            border-radius: 1rem;
+            min-height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.4);
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        /* Progress bar */
+        .progress-track {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 999px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        #progress-fill {
+            background: linear-gradient(90deg, #0ea5e9, #a855f7, #ec4899);
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
+            transition: width 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            border-radius: 999px;
+        }
+        
+        /* Modals */
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+            animation: fadeIn 0.4s ease forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Text Gradients */
+        .text-gradient {
+            background: linear-gradient(to right, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+<body class="selection:bg-purple-500/50 selection:text-white">
+
+    <!-- Background Animation -->
+    <div class="bg-mesh"></div>
+
+    <!-- Audio Toggle -->
+    <button id="mute-btn" onclick="toggleBGM()" class="fixed top-4 right-4 z-50 liquid-btn px-4 py-2 text-sm font-medium flex items-center gap-2">
+        <span class="text-lg">🔇</span> BGM OFF
+    </button>
+
+    <!-- SCREEN 1: LOGIN -->
+    <div id="login-screen" class="screen active screen-enter flex-col items-center justify-center p-4 relative z-10">
+        <div class="liquid-glass p-8 md:p-10 max-w-md w-full relative">
+            <div class="absolute -top-4 -right-4 liquid-glass px-4 py-1 text-sm font-semibold rounded-full bg-white/10">
+                v2.0 iOS
+            </div>
+            
+            <div class="text-center mb-8">
+                <h1 class="text-4xl md:text-5xl font-bold tracking-tight mb-2 text-gradient">Synergy Chain</h1>
+                <p class="font-medium text-white/70 tracking-wide text-sm uppercase">Beyond Technicalities</p>
+            </div>
+            
+            <div class="space-y-5">
+                <div>
+                    <label class="block font-medium text-white/80 mb-2 text-sm ml-1">Nama Spesialis</label>
+                    <input type="text" id="player-name" class="liquid-input w-full p-4" placeholder="Masukkan nama Anda..." autocomplete="off">
+                </div>
+                <div>
+                    <label class="block font-medium text-white/80 mb-2 text-sm ml-1">Nomor Induk Karyawan (NIK)</label>
+                    <input type="number" id="player-nik" class="liquid-input w-full p-4" placeholder="Contoh: 102938..." autocomplete="off">
+                </div>
+                <div class="pt-4">
+                    <button onclick="goToBriefing()" class="w-full liquid-btn liquid-btn-primary text-white p-4 text-lg font-semibold tracking-wide">
+                        Masuk ke Sistem
+                    </button>
+                </div>
+            </div>
+            <p class="text-center text-xs font-medium mt-8 text-white/40">
+                Education & Training Dept. &copy; 2026
+            </p>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: BRIEFING -->
+    <div id="briefing-screen" class="screen flex-col items-center justify-center p-4 relative z-10">
+        <div class="liquid-glass p-8 md:p-10 max-w-2xl w-full">
+            <div class="flex items-center gap-3 mb-6 border-b border-white/10 pb-4">
+                <div class="w-3 h-3 rounded-full bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.8)]"></div>
+                <h2 class="text-2xl md:text-3xl font-semibold tracking-tight">Mission Briefing</h2>
+            </div>
+            
+            <div class="liquid-glass bg-black/10 border-none p-6 mb-8 text-lg font-light leading-relaxed rounded-2xl">
+                <p class="mb-4">
+                    <strong class="text-pink-400 font-semibold">WARNING:</strong> Skill teknis tingkat dewa tidak akan berguna jika tim Anda hancur dari dalam.
+                </p>
+                <p class="mb-4 text-white/80">
+                    Di dunia nyata, tugas Anda belum selesai jika rekan kerja masih kerepotan akibat ego sektoral. Sering kali proyek besar tertunda karena lemahnya koordinasi dan validasi antardivisi.
+                </p>
+                <p class="font-medium text-white">
+                    Misi Anda: Urutkan langkah penyelesaian masalah dalam 10 Krisis Proyek. Dahulukan Sinergi dan Kolaborasi sebelum melakukan Eksekusi Teknis!
+                </p>
+            </div>
+
+            <button onclick="startGame()" class="w-full liquid-btn liquid-btn-primary p-4 text-lg font-semibold tracking-wide flex justify-center items-center gap-2">
+                Mulai Misi Sinergi <span class="text-xl">➔</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- SCREEN 3: GAMEPLAY -->
+    <div id="game-screen" class="screen flex-col p-4 md:p-6 relative z-10 max-w-5xl mx-auto w-full pt-20">
+        
+        <!-- Header Info -->
+        <div class="flex flex-wrap justify-between items-end mb-6 pb-4 border-b border-white/10 gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-full liquid-glass flex items-center justify-center text-xl bg-white/10">
+                    👤
+                </div>
+                <div>
+                    <p class="font-semibold text-xl tracking-tight" id="ui-player-name">Player Name</p>
+                    <div class="flex items-center gap-2 mt-1">
+                        <span class="text-xs font-semibold bg-purple-500/30 text-purple-200 px-3 py-1 rounded-full border border-purple-500/30">
+                            Level <span id="ui-level">1</span>/10
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="text-right">
+                <p class="text-sm font-medium text-white/50 uppercase tracking-widest mb-1">Total Skor</p>
+                <p class="text-4xl font-bold text-gradient" id="ui-score">0</p>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-3 progress-track mb-8">
+            <div id="progress-fill" class="h-full" style="width: 0%;"></div>
+        </div>
+
+        <!-- Case Content -->
+        <div class="liquid-glass p-6 md:p-8 mb-8 relative overflow-hidden">
+            <!-- Decorative blur blob behind text -->
+            <div class="absolute top-0 right-0 w-64 h-64 bg-pink-500/20 blur-3xl rounded-full -z-10 mix-blend-screen"></div>
+            
+            <span class="inline-block px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 text-sm font-semibold mb-3" id="case-badge">
+                Krisis Aktif
+            </span>
+            <h3 class="text-2xl md:text-3xl font-bold mb-3 tracking-tight" id="case-title">Krisis Title</h3>
+            <p class="text-lg text-white/80 font-light mb-6 leading-relaxed" id="case-desc">Deskripsi masalah...</p>
+            
+            <div class="liquid-glass bg-white/5 border-none p-4 rounded-xl text-sm font-medium flex gap-3 items-center text-white/90">
+                <span class="text-2xl opacity-80">💡</span> 
+                <span>Ketuk langkah di bawah untuk menyusun urutan eksekusi yang ideal. Utamakan kolaborasi sebelum aksi teknis.</span>
+            </div>
+        </div>
+
+        <!-- Interactive Area -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- Available Items (Pool) -->
+            <div class="flex flex-col">
+                <h4 class="font-semibold text-lg mb-4 text-white/60 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-white/40"></span> Pilihan Tindakan
+                </h4>
+                <div id="available-pool" class="space-y-3 flex-1">
+                    <!-- Items will be injected here -->
+                </div>
+            </div>
+
+            <!-- Selected Order (Sequencing) -->
+            <div class="flex flex-col">
+                <h4 class="font-semibold text-lg mb-4 text-purple-300 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-purple-400 shadow-[0_0_8px_rgba(192,132,252,0.8)]"></span> Rantai Eksekusi Anda
+                </h4>
+                <div id="selected-pool" class="space-y-3 flex-1">
+                    <!-- Selected slots will appear here -->
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-10 flex justify-end">
+            <button id="submit-btn" onclick="checkAnswer()" class="liquid-btn liquid-btn-primary px-8 py-4 text-lg font-semibold hidden transform transition-all duration-300 scale-95 opacity-0">
+                Validasi Eksekusi <span class="ml-2">✓</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- FEEDBACK MODAL -->
+    <div id="feedback-modal" class="fixed inset-0 modal-overlay z-50 flex items-center justify-center p-4 hidden">
+        <div class="liquid-glass bg-black/40 p-8 md:p-10 max-w-lg w-full text-center relative overflow-hidden transform transition-all duration-500 scale-95 opacity-0" id="feedback-card">
+            <!-- Glow effect inside modal -->
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-purple-500/20 blur-[100px] -z-10 rounded-full" id="feedback-glow"></div>
+            
+            <div id="feedback-icon" class="text-7xl mb-6 drop-shadow-2xl">✨</div>
+            <h2 id="feedback-title" class="text-3xl font-bold mb-4 tracking-tight">BERHASIL!</h2>
+            <p id="feedback-text" class="text-white/80 font-light text-lg mb-8 leading-relaxed">Penjelasan kenapa ini benar/salah...</p>
+            
+            <div class="flex justify-center mb-8">
+                <span id="feedback-score-diff" class="liquid-glass px-6 py-2 rounded-full text-lg font-bold shadow-lg">
+                    +10 Poin
+                </span>
+            </div>
+            
+            <button onclick="nextLevel()" class="w-full liquid-btn bg-white/10 hover:bg-white/20 p-4 text-lg font-semibold">
+                Lanjutkan Misi
+            </button>
+        </div>
+    </div>
+
+    <!-- SCREEN 4: RESULT -->
+    <div id="result-screen" class="screen flex-col items-center justify-center p-4 relative z-10">
+        <div class="liquid-glass p-8 md:p-12 max-w-2xl w-full text-center relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-b from-purple-500/10 to-transparent -z-10"></div>
+            
+            <h2 class="text-4xl md:text-5xl font-bold mb-4 tracking-tight text-gradient">Mission Complete</h2>
+            <div class="inline-block liquid-glass bg-white/5 px-6 py-2 rounded-full mb-10">
+                <p class="font-medium text-white/90" id="result-name">Nama - NIK</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                <div class="liquid-glass bg-black/20 p-6 flex flex-col justify-center rounded-2xl border-white/5">
+                    <p class="text-white/50 text-sm font-medium uppercase tracking-widest mb-2">Final Score</p>
+                    <p class="text-6xl font-bold text-white drop-shadow-[0_0_15px_rgba(255,255,255,0.3)]" id="result-score">100</p>
+                </div>
+                <div class="liquid-glass bg-gradient-to-br from-purple-500/30 to-pink-500/20 p-6 flex flex-col justify-center items-center rounded-2xl border-white/10 relative overflow-hidden">
+                    <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMDUiLz4KPC9zdmc+')] opacity-30 mix-blend-overlay"></div>
+                    <p class="text-white/70 text-sm font-medium uppercase tracking-widest mb-3 relative z-10">Pencapaian</p>
+                    <p class="text-2xl font-bold text-center leading-tight relative z-10 text-white" id="result-badge">Ultimate Collaborator</p>
+                </div>
+            </div>
+
+            <div class="liquid-glass bg-black/10 border-none p-6 mb-8 text-left rounded-2xl text-white/80 font-light leading-relaxed">
+                <p id="result-message">Pesan evaluasi...</p>
+            </div>
+
+            <button onclick="location.reload()" class="liquid-btn px-10 py-4 text-lg font-semibold">
+                Jalankan Ulang Simulasi
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA SOAL (10 Level) ---
+        const levelData = [
+            {
+                title: "Peluncuran Fitur Baru",
+                desc: "Tim IT sudah selesai coding fitur baru. Target rilis hari ini. Apa urutan yang paling tepat agar tidak terjadi kekacauan?",
+                items: [
+                    { id: "A", text: "Deploy fitur langsung ke server produksi", odds: "5.50x" },
+                    { id: "B", text: "Testing akhir bersama tim QA", odds: "1.25x" },
+                    { id: "C", text: "Briefing tim CS & Marketing soal update", odds: "1.80x" }
+                ],
+                correctOrder: ["B", "C", "A"],
+                feedbackValid: "Tepat! Pastikan fitur stabil (QA) dan tim frontliner paham sebelum rilis teknis dilakukan.",
+                feedbackInvalid: "Ego sektoral! Jika langsung deploy, tim CS akan kebingungan menjawab komplain karena tidak diinfokan sebelumnya."
+            },
+            {
+                title: "Komplain Massal (Server Down)",
+                desc: "Server tiba-tiba down. Ratusan user marah di Sosmed. Sebagai engineer, apa urutan tindakan Anda?",
+                items: [
+                    { id: "A", text: "Perbaiki bug di server secara diam-diam", odds: "3.20x" },
+                    { id: "B", text: "Kabari tim PR & CS bahwa masalah sedang ditangani", odds: "1.45x" },
+                    { id: "C", text: "Analisis log error untuk cari akar masalah", odds: "1.10x" },
+                    { id: "D", text: "Konfirmasi ke CS bahwa server sudah normal", odds: "2.10x" }
+                ],
+                correctOrder: ["C", "B", "A", "D"],
+                feedbackValid: "Sinergi yang bagus! Analisis dulu, kabari tim PR agar bisa menenangkan user, perbaiki, lalu lapor selesai.",
+                feedbackInvalid: "Kurang komunikasi! Memperbaiki tanpa lapor membuat tim PR/CS tidak tahu harus menjawab apa ke user yang marah."
+            },
+            {
+                title: "Handover Shift Malam",
+                desc: "Jam kerja Anda habis, tapi ada task mendesak yang belum selesai dan harus dilanjut oleh shift malam.",
+                items: [
+                    { id: "A", text: "Langsung log out dan pulang", odds: "6.00x" },
+                    { id: "B", text: "Tulis hambatan yang belum kelar di notes", odds: "1.50x" },
+                    { id: "C", text: "Briefing singkat ke rekan shift malam", odds: "1.30x" },
+                    { id: "D", text: "Rekap progress yang sudah jalan", odds: "1.20x" }
+                ],
+                correctOrder: ["D", "B", "C", "A"],
+                feedbackValid: "Handover sempurna. Rekan kerja menjadi tahu batas kerjaan Anda dan tidak mengulang pekerjaan dari nol.",
+                feedbackInvalid: "Ini definisi 'Yang penting kerjaan saya beres (waktunya)'. Kasihan rekan shift malam Anda kebingungan!"
+            },
+            {
+                title: "Miskomunikasi Grup Chat",
+                desc: "Rekan divisi lain marah-marah di grup besar karena merasa data dari divisi Anda salah.",
+                items: [
+                    { id: "A", text: "Ajak orang tersebut call 1-on-1 (Private)", odds: "1.20x" },
+                    { id: "B", text: "Cek ulang kebenaran data secara tenang", odds: "1.15x" },
+                    { id: "C", text: "Klarifikasi dan beri solusi di grup besar", odds: "2.50x" }
+                ],
+                correctOrder: ["B", "A", "C"],
+                feedbackValid: "Sangat Dewasa! Cek fakta dulu, selesaikan tensi secara personal, lalu update solusi di grup demi nama baik bersama.",
+                feedbackInvalid: "Marah dibalas marah hanya menghancurkan tim. Validasi fakta dan selesaikan secara profesional."
+            },
+            {
+                title: "Rebranding Dadakan",
+                desc: "Atasan meminta ganti logo dan tema warna aplikasi besok pagi.",
+                items: [
+                    { id: "A", text: "Eksekusi desain secara massal", odds: "4.00x" },
+                    { id: "B", text: "Brainstorming kilat untuk satu visi", odds: "1.25x" },
+                    { id: "C", text: "Minta feedback cepat dari atasan/kolega", odds: "1.85x" },
+                    { id: "D", text: "Bagi tugas (delegasi) dengan rekan", odds: "1.50x" }
+                ],
+                correctOrder: ["B", "D", "A", "C"],
+                feedbackValid: "Sinergi terbukti ampuh. Visi disamakan, tugas dibagi, dieksekusi, lalu segera divalidasi.",
+                feedbackInvalid: "Jangan menjadi pahlawan kesiangan yang bekerja sendirian. Bagilah beban secara strategis!"
+            },
+            {
+                title: "Target Project Meleset",
+                desc: "Anda menyadari bagian kode Anda butuh 3 hari lagi, padahal besok adalah batas waktu (deadline).",
+                items: [
+                    { id: "A", text: "Eksekusi Plan B (Misal: rilis versi beta)", odds: "3.50x" },
+                    { id: "B", text: "Komunikasikan potensi delay ke PM & Tim", odds: "1.10x" },
+                    { id: "C", text: "Identifikasi fitur krusial bersama tim", odds: "1.40x" },
+                    { id: "D", text: "Susun Plan B (Solusi alternatif)", odds: "2.20x" }
+                ],
+                correctOrder: ["B", "C", "D", "A"],
+                feedbackValid: "Transparansi adalah kunci. Melapor delay lebih awal memberi waktu bagi tim untuk bermanuver.",
+                feedbackInvalid: "Menyembunyikan keterlambatan sampai hari H adalah bencana terbesar bagi kepercayaan tim!"
+            },
+            {
+                title: "Ide Ditolak Rekan Kerja",
+                desc: "Ide brilian Anda untuk sistem baru ditolak mentah-mentah oleh divisi operasional.",
+                items: [
+                    { id: "A", text: "Modifikasi ide sistem tersebut", odds: "2.50x" },
+                    { id: "B", text: "Dengarkan alasan mereka (Empati)", odds: "1.30x" },
+                    { id: "C", text: "Ajukan ulang konsep yang sudah direvisi", odds: "2.80x" },
+                    { id: "D", text: "Turunkan ego dan jangan defensif", odds: "1.15x" }
+                ],
+                correctOrder: ["D", "B", "A", "C"],
+                feedbackValid: "Pola pikir yang matang. Menurunkan ego, memahami operasional, lalu beradaptasi.",
+                feedbackInvalid: "Skill teknis percuma jika Anda buta terhadap kesulitan riil yang dihadapi rekan divisi lain."
+            },
+            {
+                title: "Rekan Kerja Cuti Dadakan",
+                desc: "Rekan satu proyek sakit tipes, padahal banyak tugasnya yang krusial minggu ini.",
+                items: [
+                    { id: "A", text: "Ambil alih bagian krusial sesuai kapasitas", odds: "3.00x" },
+                    { id: "B", text: "Cek daftar task dia yang mendesak", odds: "1.20x" },
+                    { id: "C", text: "Diskusi dengan manajer soal pembagian backup", odds: "1.50x" },
+                    { id: "D", text: "Update stakeholder soal status proyek", odds: "2.20x" }
+                ],
+                correctOrder: ["B", "C", "A", "D"],
+                feedbackValid: "Langkah terstruktur yang menutupi celah tanpa membuat diri Anda sendiri kewalahan (burnout).",
+                feedbackInvalid: "Mengambil semua tugas tanpa lapor atasan justru mengacaukan manajemen prioritas proyek secara keseluruhan."
+            },
+            {
+                title: "Tugas Terlalu Menumpuk",
+                desc: "Anda diberi 5 task berat dalam sehari. Secara teknis tidak mungkin selesai semua.",
+                items: [
+                    { id: "A", text: "Fokus kerjakan yang High Priority", odds: "2.50x" },
+                    { id: "B", text: "Analisis prioritas mana yang paling urgent", odds: "1.10x" },
+                    { id: "C", text: "Komunikasikan kapasitas/limit Anda ke atasan", odds: "1.35x" },
+                    { id: "D", text: "Tawarkan negosiasi deadline untuk task ringan", odds: "1.90x" }
+                ],
+                correctOrder: ["B", "C", "D", "A"],
+                feedbackValid: "Manajemen ekspektasi yang brilian. Komunikasi yang baik menyelamatkan Anda dan proyek.",
+                feedbackInvalid: "Memaksakan diri secara diam-diam hanya akan berujung pada janji yang tak terpenuhi."
+            },
+            {
+                title: "Akhir Proyek yang Sukses",
+                desc: "Proyek rilis dengan sukses dan lancar. Apa penutup yang paling ideal?",
+                items: [
+                    { id: "A", text: "Rayakan keberhasilan kecil (Selebrasi/Makan)", odds: "1.80x" },
+                    { id: "B", text: "Dokumentasikan hasil kerja/kode", odds: "1.40x" },
+                    { id: "C", text: "Apresiasi kontribusi tiap rekan kerja", odds: "1.25x" },
+                    { id: "D", text: "Evaluasi internal (Retrospective) untuk perbaikan", odds: "1.10x" }
+                ],
+                correctOrder: ["D", "B", "C", "A"],
+                feedbackValid: "Sempurna! Evaluasi, dokumentasi, apresiasi, dan selebrasi menciptakan sinergi jangka panjang.",
+                feedbackInvalid: "Pekerjaan belum sepenuhnya selesai jika Anda melewatkan tahap apresiasi dan pembelajaran tim."
+            }
+        ];
+
+        // --- GAME STATE ---
+        let gameState = {
+            playerName: '',
+            playerNik: '',
+            currentLevel: 0,
+            score: 0,
+            availableItems: [],
+            selectedItems: []
+        };
+
+        // --- AUDIO SYSTEM (Web Audio API Procedural) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let bgmInterval;
+        let audioMuted = true;
+        
+        // Softer, more ethereal synth notes for the glass theme
+        const padNotes = [220, 277.18, 329.63, 440, 329.63, 277.18]; // A3, C#4, E4, A4
+        let noteIdx = 0;
+
+        function playTone(freq, type, duration, vol = 0.1) {
+            if (audioMuted || audioCtx.state === 'suspended') return;
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            // Added filter for a softer "glassy" sound
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = 2000;
+
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            
+            // Smooth attack and release
+            gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + duration * 0.1);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            
+            osc.connect(filter);
+            filter.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playClick() { playTone(1200, 'sine', 0.15, 0.05); }
+        function playSelect() { playTone(880, 'sine', 0.2, 0.08); setTimeout(() => playTone(1108.73, 'sine', 0.3, 0.05), 50); }
+        function playUnselect() { playTone(659.25, 'sine', 0.2, 0.08); setTimeout(() => playTone(554.37, 'sine', 0.3, 0.05), 50); }
+        
+        function playSuccess() {
+            if(audioMuted) return;
+            playTone(523.25, 'triangle', 0.2, 0.1); // C5
+            setTimeout(() => playTone(659.25, 'triangle', 0.2, 0.1), 150); // E5
+            setTimeout(() => playTone(783.99, 'triangle', 0.4, 0.1), 300); // G5
+            setTimeout(() => playTone(1046.50, 'sine', 0.6, 0.08), 450); // C6 Glassy ping
+        }
+        
+        function playError() {
+            if(audioMuted) return;
+            playTone(200, 'sawtooth', 0.3, 0.05);
+            setTimeout(() => playTone(150, 'sawtooth', 0.4, 0.05), 150);
+        }
+
+        function toggleBGM() {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            
+            const btn = document.getElementById('mute-btn');
+            
+            if (audioMuted) {
+                audioMuted = false;
+                btn.innerHTML = '<span class="text-lg">🔊</span> BGM ON';
+                btn.classList.add('bg-white/20');
+                btn.classList.remove('bg-black/20');
+                
+                bgmInterval = setInterval(() => {
+                    if (audioMuted) return;
+                    let freq = padNotes[noteIdx];
+                    playTone(freq, 'sine', 1.5, 0.03); // Long, soft ethereal pads
+                    noteIdx = (noteIdx + 1) % padNotes.length;
+                }, 800);
+            } else {
+                audioMuted = true;
+                clearInterval(bgmInterval);
+                btn.innerHTML = '<span class="text-lg">🔇</span> BGM OFF';
+                btn.classList.remove('bg-white/20');
+                btn.classList.add('bg-black/20');
+            }
+            playClick();
+        }
+
+        // --- LOGIC FUNCTIONS ---
+        function switchScreen(screenId) {
+            // Remove active classes and reset animations
+            document.querySelectorAll('.screen').forEach(s => {
+                s.classList.remove('active');
+                s.classList.remove('screen-enter');
+            });
+            
+            // Add to new screen
+            const target = document.getElementById(screenId);
+            target.classList.add('active');
+            
+            // Slight delay to ensure DOM updates before triggering animation
+            setTimeout(() => {
+                target.classList.add('screen-enter');
+            }, 10);
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goToBriefing() {
+            const name = document.getElementById('player-name').value.trim();
+            const nik = document.getElementById('player-nik').value.trim();
+            
+            if (!name || !nik) {
+                // Shake effect on the box instead of native alert for better UI
+                const box = document.querySelector('#login-screen .liquid-glass');
+                box.style.transform = 'translateX(-10px)';
+                setTimeout(() => box.style.transform = 'translateX(10px)', 100);
+                setTimeout(() => box.style.transform = 'translateX(-10px)', 200);
+                setTimeout(() => box.style.transform = 'translateX(0)', 300);
+                playError();
+                return;
+            }
+            
+            gameState.playerName = name;
+            gameState.playerNik = nik;
+            
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            playClick();
+
+            switchScreen('briefing-screen');
+        }
+
+        function startGame() {
+            playClick();
+            gameState.currentLevel = 0;
+            gameState.score = 0;
+            document.getElementById('ui-player-name').textContent = gameState.playerName;
+            switchScreen('game-screen');
+            loadLevel();
+        }
+
+        function shuffleArray(array) {
+            let curId = array.length;
+            while (0 !== curId) {
+                let randId = Math.floor(Math.random() * curId);
+                curId -= 1;
+                let tmp = array[curId];
+                array[curId] = array[randId];
+                array[randId] = tmp;
+            }
+            return array;
+        }
+
+        function loadLevel() {
+            const lvl = levelData[gameState.currentLevel];
+            document.getElementById('ui-level').textContent = gameState.currentLevel + 1;
+            
+            // Animate score increment
+            const scoreEl = document.getElementById('ui-score');
+            scoreEl.style.transform = 'scale(1.2)';
+            scoreEl.textContent = gameState.score;
+            setTimeout(() => scoreEl.style.transform = 'scale(1)', 300);
+
+            document.getElementById('case-title').textContent = lvl.title;
+            document.getElementById('case-badge').textContent = `Skenario ${gameState.currentLevel + 1}/10`;
+            document.getElementById('case-desc').textContent = lvl.desc;
+            
+            // Smooth Progress Bar
+            const progress = (gameState.currentLevel / levelData.length) * 100;
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+
+            gameState.selectedItems = [];
+            gameState.availableItems = shuffleArray(JSON.parse(JSON.stringify(lvl.items)));
+            
+            hideSubmitBtn();
+            renderPools();
+        }
+
+        function renderPools() {
+            const availableContainer = document.getElementById('available-pool');
+            const selectedContainer = document.getElementById('selected-pool');
+            const lvl = levelData[gameState.currentLevel];
+            
+            availableContainer.innerHTML = '';
+            selectedContainer.innerHTML = '';
+
+            // Render Available
+            if (gameState.availableItems.length === 0) {
+                availableContainer.innerHTML = `<div class="p-6 text-center text-white/30 italic font-medium border border-dashed border-white/10 rounded-2xl">Semua tindakan telah dipilih.</div>`;
+            } else {
+                gameState.availableItems.forEach((item) => {
+                    const el = document.createElement('div');
+                    el.className = 'sequence-item liquid-glass rounded-2xl p-4 font-medium flex gap-4 items-center shadow-sm';
+                    el.innerHTML = `
+                        <div class="flex flex-col items-center gap-1 shrink-0">
+                            <span class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/80 border border-white/20 text-lg">+</span>
+                            <span class="text-[10px] font-bold text-yellow-400">${item.odds}</span>
+                        </div>
+                        <span class="leading-snug text-white/90">${item.text}</span>
+                    `;
+                    el.onclick = () => selectItem(item.id);
+                    availableContainer.appendChild(el);
+                });
+            }
+
+            // Render Selected
+            const totalSlots = lvl.items.length;
+            for (let i = 0; i < totalSlots; i++) {
+                if (i < gameState.selectedItems.length) {
+                    const item = gameState.selectedItems[i];
+                    const el = document.createElement('div');
+                    el.className = 'sequence-item liquid-glass bg-white/10 border-l-4 border-l-purple-400 rounded-2xl p-4 font-medium flex gap-4 items-center shadow-lg';
+                    el.innerHTML = `
+                        <div class="flex flex-col items-center gap-1 shrink-0">
+                            <span class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold shadow-md">${i+1}</span>
+                            <span class="text-[10px] font-bold text-yellow-400">${item.odds}</span>
+                        </div>
+                        <span class="leading-snug text-white">${item.text}</span>
+                    `;
+                    el.onclick = () => unselectItem(item.id);
+                    selectedContainer.appendChild(el);
+                } else {
+                    const el = document.createElement('div');
+                    el.className = 'slot-empty';
+                    el.innerHTML = `Langkah ${i+1}`;
+                    selectedContainer.appendChild(el);
+                }
+            }
+
+            // Show submit if all selected
+            if (gameState.selectedItems.length === totalSlots) {
+                showSubmitBtn();
+            } else {
+                hideSubmitBtn();
+            }
+        }
+
+        function showSubmitBtn() {
+            const btn = document.getElementById('submit-btn');
+            btn.classList.remove('hidden');
+            setTimeout(() => {
+                btn.classList.remove('scale-95', 'opacity-0');
+                btn.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function hideSubmitBtn() {
+            const btn = document.getElementById('submit-btn');
+            btn.classList.remove('scale-100', 'opacity-100');
+            btn.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                btn.classList.add('hidden');
+            }, 300);
+        }
+
+        function selectItem(id) {
+            playSelect();
+            const itemIdx = gameState.availableItems.findIndex(i => i.id === id);
+            if (itemIdx > -1) {
+                const item = gameState.availableItems.splice(itemIdx, 1)[0];
+                gameState.selectedItems.push(item);
+                renderPools();
+            }
+        }
+
+        function unselectItem(id) {
+            playUnselect();
+            const itemIdx = gameState.selectedItems.findIndex(i => i.id === id);
+            if (itemIdx > -1) {
+                const item = gameState.selectedItems.splice(itemIdx, 1)[0];
+                gameState.availableItems.push(item);
+                renderPools();
+            }
+        }
+
+        function checkAnswer() {
+            const lvl = levelData[gameState.currentLevel];
+            const userOrder = gameState.selectedItems.map(i => i.id);
+            const isCorrect = JSON.stringify(userOrder) === JSON.stringify(lvl.correctOrder);
+            
+            const modal = document.getElementById('feedback-modal');
+            const card = document.getElementById('feedback-card');
+            const title = document.getElementById('feedback-title');
+            const icon = document.getElementById('feedback-icon');
+            const text = document.getElementById('feedback-text');
+            const scoreDiff = document.getElementById('feedback-score-diff');
+            const glow = document.getElementById('feedback-glow');
+
+            modal.classList.remove('hidden');
+            // Trigger animation
+            setTimeout(() => {
+                card.classList.remove('scale-95', 'opacity-0');
+                card.classList.add('scale-100', 'opacity-100');
+            }, 10);
+
+            if (isCorrect) {
+                playSuccess();
+                gameState.score += 10;
+                title.textContent = "Sinergi Tercipta!";
+                title.className = "text-3xl font-bold mb-4 tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400";
+                icon.textContent = "🤝";
+                text.textContent = lvl.feedbackValid;
+                scoreDiff.innerHTML = "<span class='text-green-400'>+10 Poin</span>";
+                scoreDiff.className = "liquid-glass bg-green-500/10 border-green-500/30 px-6 py-2 rounded-full text-lg font-bold shadow-lg shadow-green-500/20";
+                glow.className = "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-blue-500/20 blur-[100px] -z-10 rounded-full";
+            } else {
+                playError();
+                gameState.score -= 5;
+                title.textContent = "Rantai Terputus!";
+                title.className = "text-3xl font-bold mb-4 tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-red-400 to-pink-400";
+                icon.textContent = "⚠️";
+                text.textContent = lvl.feedbackInvalid;
+                scoreDiff.innerHTML = "<span class='text-red-400'>-5 Poin</span>";
+                scoreDiff.className = "liquid-glass bg-red-500/10 border-red-500/30 px-6 py-2 rounded-full text-lg font-bold shadow-lg shadow-red-500/20";
+                glow.className = "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-red-500/20 blur-[100px] -z-10 rounded-full";
+            }
+
+            document.getElementById('ui-score').textContent = gameState.score;
+        }
+
+        function nextLevel() {
+            playClick();
+            const card = document.getElementById('feedback-card');
+            
+            // Animate out
+            card.classList.remove('scale-100', 'opacity-100');
+            card.classList.add('scale-95', 'opacity-0');
+            
+            setTimeout(() => {
+                document.getElementById('feedback-modal').classList.add('hidden');
+                gameState.currentLevel++;
+
+                if (gameState.currentLevel < levelData.length) {
+                    loadLevel();
+                } else {
+                    showResult();
+                }
+            }, 300);
+        }
+
+        function showResult() {
+            switchScreen('result-screen');
+            document.getElementById('result-name').textContent = `${gameState.playerName} - ${gameState.playerNik}`;
+            
+            // Counter animation for score
+            let currentDisplay = 0;
+            const targetScore = gameState.score;
+            const scoreEl = document.getElementById('result-score');
+            
+            const interval = setInterval(() => {
+                if(currentDisplay < targetScore) {
+                    currentDisplay += 2;
+                    if(currentDisplay > targetScore) currentDisplay = targetScore;
+                    scoreEl.textContent = currentDisplay;
+                } else {
+                    clearInterval(interval);
+                }
+            }, 20);
+
+            const badgeEl = document.getElementById('result-badge');
+            const msgEl = document.getElementById('result-message');
+            const badgeContainer = badgeEl.parentElement;
+
+            let badge = "";
+            let msg = "";
+
+            if (gameState.score < 50) {
+                badge = "Team Player (Beginner)";
+                msg = "Jangan menyerah. Kesuksesan individu tidak akan bertahan lama tanpa tim yang solid. Kurangi ego sektoral dan perbaiki kembali pendekatan komunikasi Anda!";
+                badgeContainer.className = "liquid-glass bg-gradient-to-br from-gray-700/50 to-gray-500/30 p-6 flex flex-col justify-center items-center rounded-2xl border-white/10 relative overflow-hidden";
+            } else if (gameState.score < 85) {
+                badge = "Synergy Master";
+                msg = "Kerja bagus! Anda sudah memahami pentingnya kolaborasi dan validasi antardivisi. Tingkatkan lagi insting komunikasi Anda saat krisis agar rantai kerja semakin sempurna.";
+                badgeContainer.className = "liquid-glass bg-gradient-to-br from-blue-600/40 to-indigo-500/30 p-6 flex flex-col justify-center items-center rounded-2xl border-white/10 relative overflow-hidden";
+            } else {
+                badge = "Ultimate Collaborator";
+                msg = "LUAR BIASA! Anda adalah rekan kerja ideal. Anda paham sepenuhnya bahwa keahlian teknis tertinggi adalah kemampuan menyatukan tim. Pertahankan pola pikir sinergis ini di dunia kerja nyata!";
+                badgeContainer.className = "liquid-glass bg-gradient-to-br from-purple-500/40 to-pink-500/30 p-6 flex flex-col justify-center items-center rounded-2xl border-white/10 relative overflow-hidden shadow-[0_0_30px_rgba(168,85,247,0.3)]";
+                setTimeout(() => { playSuccess(); setTimeout(playSuccess, 600); }, 500);
+            }
+
+            badgeEl.textContent = badge;
+            msgEl.textContent = msg;
+        }
+
+    </script>
+</body>
+</html>
